@@ -1,0 +1,1820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Safety, Hardware Hacking & DPDPA 2023 — Roblocksec Interactive Workbook</title>
+  <style>
+    :root {
+      --navy-950: #050d1a;
+      --navy-900: #0a192f;
+      --navy-800: #112240;
+      --navy-700: #1b365d;
+      --cyan-600: #0891b2;
+      --cyan-500: #06b6d4;
+      --cyan-400: #22d3ee;
+      --cyan-100: #cffafe;
+      --cyan-50: #ecfeff;
+
+      --bg-app: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      --shadow-sm: 0 2px 8px rgba(10, 25, 47, 0.06);
+      --shadow-md: 0 8px 24px rgba(10, 25, 47, 0.12);
+
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --green-border: #86efac;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --red-border: #fca5a5;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fcd34d;
+      --blue-bg: #e0f2fe;
+      --blue-text: #075985;
+      --blue-border: #7dd3fc;
+
+      --sidebar-w: 300px;
+      --topbar-h: 68px;
+      --radius: 14px;
+      --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    body.dark-mode {
+      --bg-app: #050d1a;
+      --bg-card: #0c1b33;
+      --bg-subtle: #112545;
+      --bg-input: #0a192f;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border-color: #1e3a5f;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+
+      --green-bg: rgba(22, 101, 52, 0.28);
+      --green-text: #86efac;
+      --green-border: #166534;
+      --red-bg: rgba(153, 27, 27, 0.28);
+      --red-text: #fca5a5;
+      --red-border: #991b1b;
+      --amber-bg: rgba(146, 64, 14, 0.28);
+      --amber-text: #fcd34d;
+      --amber-border: #92400e;
+      --blue-bg: rgba(8, 145, 178, 0.22);
+      --blue-text: #67e8f9;
+      --blue-border: #0e7490;
+      --cyan-50: rgba(6, 182, 212, 0.14);
+      --cyan-100: rgba(6, 182, 212, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.65;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      background: var(--cyan-50);
+      color: var(--cyan-600);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    body.dark-mode code { color: var(--cyan-400); }
+
+    /* Top Utility Bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--topbar-h);
+      background: linear-gradient(90deg, var(--navy-950), var(--navy-800));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 1000;
+      border-bottom: 2px solid var(--cyan-500);
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .menu-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--cyan-500), var(--cyan-400));
+      color: var(--navy-950);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .topbar-progress-wrap {
+      flex: 1;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--cyan-100);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan-500), #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+
+    .search-box input {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #ffffff;
+      padding: 7px 28px 7px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      width: 185px;
+      outline: none;
+      transition: width 0.2s ease, border-color 0.2s ease;
+    }
+
+    .search-box input::placeholder { color: #cbd5e1; }
+    .search-box input:focus {
+      width: 230px;
+      border-color: var(--cyan-400);
+      background: rgba(5, 13, 26, 0.9);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 9px;
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 13px;
+      display: none;
+    }
+
+    .top-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .top-btn:hover { background: rgba(6, 182, 212, 0.25); }
+
+    /* Search Panel */
+    .search-results-panel {
+      position: fixed;
+      top: calc(var(--topbar-h) + 6px);
+      right: 18px;
+      width: min(440px, calc(100vw - 32px));
+      max-height: 70vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 2px solid var(--cyan-500);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      z-index: 1100;
+      padding: 14px;
+      display: none;
+    }
+    .search-results-panel.open { display: block; }
+
+    .search-result-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .search-result-item:hover { background: var(--cyan-50); border-color: var(--cyan-500); }
+    .search-result-title { font-weight: 700; font-size: 0.9rem; color: var(--cyan-600); }
+    body.dark-mode .search-result-title { color: var(--cyan-400); }
+    .search-result-snippet { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* Left Sidebar */
+    .sidebar {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--navy-900);
+      color: #e2e8f0;
+      padding: 16px 14px 28px;
+      overflow-y: auto;
+      border-right: 1px solid rgba(34, 211, 238, 0.22);
+      z-index: 950;
+      transition: transform 0.28s ease;
+    }
+
+    .sidebar-brand-card {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(17, 34, 64, 0.9));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .sidebar-brand-card strong { display: block; font-size: 0.92rem; color: #ffffff; }
+    .sidebar-brand-card span { display: block; font-size: 0.76rem; color: var(--cyan-400); font-weight: 600; margin-top: 2px; }
+
+    .sidebar-track-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan-400);
+      font-weight: 700;
+      margin: 14px 8px 6px;
+    }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-link:hover { background: rgba(34, 211, 238, 0.12); color: #ffffff; }
+    .nav-link.active {
+      background: linear-gradient(90deg, rgba(6, 182, 212, 0.26), rgba(6, 182, 212, 0.08));
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .nav-check {
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+    .nav-check.done { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; font-weight: 700; }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 900;
+    }
+
+    /* Main Layout */
+    .main {
+      margin-left: var(--sidebar-w);
+      margin-top: var(--topbar-h);
+      padding: 26px 30px 64px;
+      max-width: 1140px;
+    }
+
+    /* Hero */
+    .hero-card {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-700) 60%, #0e7490 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 28px 30px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(34, 211, 238, 0.2);
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      color: var(--cyan-100);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .hero-card h1 { font-size: clamp(1.45rem, 2.7vw, 2.15rem); line-height: 1.25; margin-bottom: 10px; }
+    .hero-card p { color: #e2e8f0; max-width: 820px; font-size: 0.98rem; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .hero-stat {
+      background: rgba(5, 13, 26, 0.5);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .hero-stat strong { display: block; font-size: 1.25rem; color: var(--cyan-400); }
+    .hero-stat span { font-size: 0.8rem; color: #cbd5e1; }
+
+    /* Sections */
+    .module-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: calc(var(--topbar-h) + 18px);
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .module-badge {
+      display: inline-block;
+      background: var(--cyan-50);
+      color: var(--cyan-600);
+      border: 1px solid var(--cyan-500);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    body.dark-mode .module-badge { color: var(--cyan-400); }
+
+    .module-header h2 { font-size: clamp(1.3rem, 2.2vw, 1.7rem); line-height: 1.3; }
+
+    .sub-heading {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 22px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--navy-800);
+    }
+    body.dark-mode .sub-heading { color: var(--cyan-400); }
+
+    .intro-box {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--cyan-500);
+      padding: 15px 18px;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 20px;
+    }
+
+    .ethics-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 5px solid #f59e0b;
+      color: var(--amber-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 0.92rem;
+    }
+
+    /* Author Profile Card */
+    .author-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .author-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--navy-900), var(--cyan-600));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      border: 3px solid var(--cyan-400);
+      flex-shrink: 0;
+    }
+    .author-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+    .author-pill {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border: 1px solid var(--blue-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Cards & Grids */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+    .concept-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .concept-card:hover { transform: translateY(-2px); border-color: var(--cyan-500); }
+    .concept-card h4 { font-size: 1rem; margin-bottom: 6px; }
+    .lang-pill {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border: 1px solid var(--blue-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .example-tag {
+      margin-top: 10px;
+      padding: 9px 11px;
+      background: var(--bg-card);
+      border-radius: 9px;
+      border: 1px dashed var(--cyan-500);
+      font-size: 0.87rem;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 14px 0 20px; border-radius: 12px; border: 1px solid var(--border-color); }
+    .styled-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: var(--bg-card); }
+    .styled-table th {
+      background: var(--navy-900);
+      color: #ffffff;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--cyan-500);
+    }
+    .styled-table td { padding: 11px 14px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+    .styled-table tr:last-child td { border-bottom: none; }
+    .styled-table tr:nth-child(even) td { background: var(--bg-subtle); }
+
+    /* Interactive Tabs / Protocol Explorer */
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--navy-900), var(--cyan-600));
+      color: #ffffff;
+      border-color: var(--cyan-500);
+    }
+    .explorer-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--cyan-500);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .explorer-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .explorer-cell strong { display: block; font-size: 0.82rem; color: var(--cyan-600); text-transform: uppercase; margin-bottom: 4px; }
+    body.dark-mode .explorer-cell strong { color: var(--cyan-400); }
+
+    /* Scenario Simulator Cards */
+    .scenario-card {
+      background: var(--bg-subtle);
+      border: 2px dashed var(--cyan-500);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+    .scenario-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .scenario-feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.91rem;
+    }
+    .scenario-feedback.show { display: block; }
+    .scenario-feedback.safe { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+    .scenario-feedback.risky { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+
+    /* DPDPA Penalty Estimator */
+    .estimator-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--cyan-500);
+      border-radius: 14px;
+      padding: 18px;
+      margin: 16px 0;
+    }
+    .estimator-select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin: 10px 0 14px;
+    }
+    .penalty-highlight {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #dc2626;
+      margin-bottom: 6px;
+    }
+    body.dark-mode .penalty-highlight { color: #f87171; }
+
+    /* Quizzes */
+    .quiz-container { display: flex; flex-direction: column; gap: 13px; margin: 14px 0 20px; }
+    .quiz-q {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .quiz-q-title { font-weight: 700; margin-bottom: 10px; font-size: 0.95rem; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      width: 100%;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--cyan-500); background: var(--cyan-50); }
+    .quiz-opt.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); font-weight: 600; }
+    .quiz-opt.wrong { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+    .quiz-feedback { margin-top: 9px; font-size: 0.87rem; padding: 9px 12px; border-radius: 8px; display: none; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--green-bg); color: var(--green-text); }
+    .quiz-feedback.no { background: var(--red-bg); color: var(--red-text); }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy-900), var(--cyan-600));
+      color: #ffffff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--cyan-500); }
+
+    .module-complete-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(10, 25, 47, 0.05), rgba(6, 182, 212, 0.1));
+      border: 1px solid var(--cyan-500);
+    }
+
+    /* Checklist & Glossary */
+    .checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 12px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .check-item input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--cyan-600); flex-shrink: 0; }
+    .check-item.checked { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 11px; margin-top: 12px; }
+    .glossary-item { background: var(--bg-subtle); border: 1px solid var(--border-color); border-radius: 10px; padding: 11px 13px; }
+    .glossary-item strong { color: var(--cyan-600); display: block; font-size: 0.92rem; margin-bottom: 3px; }
+    body.dark-mode .glossary-item strong { color: var(--cyan-400); }
+    .glossary-item span { font-size: 0.84rem; color: var(--text-muted); }
+
+    /* Certificate */
+    .cert-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .cert-form input {
+      padding: 10px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.94rem;
+    }
+    .certificate-frame {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      color: #0a192f;
+      border: 8px double #0a192f;
+      outline: 3px solid #06b6d4;
+      outline-offset: -14px;
+      border-radius: 14px;
+      padding: 36px 26px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+    .cert-seal {
+      display: inline-block;
+      background: linear-gradient(135deg, #0a192f, #0891b2);
+      color: #ffffff;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+    .cert-title { font-size: clamp(1.45rem, 3vw, 2.1rem); font-weight: 800; color: #0a192f; margin-bottom: 6px; }
+    .cert-name {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: #0891b2;
+      border-bottom: 2px solid #0a192f;
+      display: inline-block;
+      padding: 4px 26px;
+      margin: 12px 0;
+    }
+    .cert-org { font-weight: 600; color: #334155; margin-bottom: 10px; }
+    .cert-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      gap: 14px;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+      color: #334155;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 24px;
+      padding: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--navy-900);
+      color: #ffffff;
+      border: 1px solid var(--cyan-400);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      z-index: 2000;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .menu-btn { display: inline-flex; }
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main { margin-left: 0; padding: 18px 14px 50px; }
+      .topbar-progress-wrap { display: none; }
+      .search-box input { width: 125px; }
+      .search-box input:focus { width: 165px; }
+      .author-grid { grid-template-columns: 1fr; text-align: center; }
+      .author-avatar { margin: 0 auto; }
+      .author-tags { justify-content: center; }
+    }
+
+    @media (max-width: 600px) {
+      .top-btn span.btn-text { display: none; }
+      .module-section { padding: 18px 14px; }
+    }
+
+    @media print {
+      .topbar, .sidebar, .sidebar-overlay, .search-results-panel, .toast,
+      .cert-form, .scenario-btns, .module-complete-bar, .tab-bar, #glossaryFilter { display: none !important; }
+      .main { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+      .module-section { break-inside: avoid-page; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Utility Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle Navigation">☰</button>
+      <div class="brand">
+        <span class="brand-badge">ROBLOCKSEC</span>
+        <span>Cyber Safety, Hardware &amp; DPDPA 2023 Workbook</span>
+      </div>
+    </div>
+
+    <div class="topbar-progress-wrap">
+      <div class="progress-label-row">
+        <span>Progress (<span id="xpBadge">0 XP</span>)</span>
+        <span id="topProgressText">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="topProgressBar"></div></div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="search-box">
+        <input type="text" id="globalSearch" placeholder="🔍 Search workbook..." aria-label="Search workbook" />
+        <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+      </div>
+      <button class="top-btn" id="themeToggle"><span id="themeIcon">🌙</span><span class="btn-text">Dark Mode</span></button>
+      <button class="top-btn" id="printBtn"><span>🖨️</span><span class="btn-text">Print / PDF</span></button>
+    </div>
+  </header>
+
+  <div class="search-results-panel" id="searchResultsPanel"></div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand-card">
+      <strong>Roshan Kappala</strong>
+      <span>Roblocksec Cybersecurity Pvt. Ltd.</span>
+    </div>
+
+    <div class="sidebar-track-label">Track 1: Author &amp; Cyber Safety</div>
+    <ul class="nav-list">
+      <li><a class="nav-link active" href="#author-section"><span>👤 About Instructor</span></a></li>
+      <li><a class="nav-link" href="#mod1"><span>1. Cyber Safety &amp; India Threats</span><span class="nav-check" id="nav-m1">0%</span></a></li>
+      <li><a class="nav-link" href="#mod2"><span>2. Real-Time Hacking &amp; MitM</span><span class="nav-check" id="nav-m2">0%</span></a></li>
+    </ul>
+
+    <div class="sidebar-track-label">Track 2: Hardware &amp; RF Security</div>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="#mod3"><span>3. Flipper Zero Demystified</span><span class="nav-check" id="nav-m3">0%</span></a></li>
+      <li><a class="nav-link" href="#mod4"><span>4. Defending Hardware &amp; RF</span><span class="nav-check" id="nav-m4">0%</span></a></li>
+    </ul>
+
+    <div class="sidebar-track-label">Track 3: DPDPA 2023 &amp; Controls</div>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="#mod5"><span>5. DPDPA 2023 &amp; Rules 2025</span><span class="nav-check" id="nav-m5">0%</span></a></li>
+      <li><a class="nav-link" href="#mod6"><span>6. Security &amp; DPDPA Mapping</span><span class="nav-check" id="nav-m6">0%</span></a></li>
+    </ul>
+
+    <div class="sidebar-track-label">Track 4: Assessment &amp; Cert</div>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="#mod7"><span>7. Final Quiz, Checklist &amp; Cert</span><span class="nav-check" id="nav-m7">0/10</span></a></li>
+      <li><a class="nav-link" href="#glossary-section"><span>📖 Quick Glossary</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Hero -->
+    <section class="hero-card">
+      <span class="hero-tag">🛡️ Authorized Training Workbook • Offline-Ready Single File</span>
+      <h1>Cyber Safety, Real-Time Hacking, Hardware Hacking &amp; DPDPA 2023</h1>
+      <p>
+        A practical, jargon-free training workbook designed for Indian students, IT teams, and corporate employees.
+        Master digital <em>Jaagratha</em> (awareness), understand live attacks &amp; Flipper Zero hardware risks ethically, and learn how India's
+        <strong>DPDPA 2023 &amp; Rules 2025</strong> protect personal data.
+      </p>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong id="statModules">0 / 7</strong><span>Modules Completed</span></div>
+        <div class="hero-stat"><strong id="statXP">0 XP</strong><span>Learning Score</span></div>
+        <div class="hero-stat"><strong id="statFinal">0 / 10</strong><span>Final Quiz Score</span></div>
+        <div class="hero-stat"><strong id="statChecklist">0 / 10</strong><span>Action Checklist</span></div>
+      </div>
+    </section>
+
+    <!-- ABOUT THE AUTHOR -->
+    <section class="module-section" id="author-section" data-search-title="About the Author & Lead Instructor: Roshan Kappala">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Author &amp; Lead Instructor</span>
+          <h2>👤 About Roshan Kappala &amp; Roblocksec Cybersecurity</h2>
+        </div>
+      </div>
+      <div class="author-grid">
+        <div class="author-avatar" aria-hidden="true">RK</div>
+        <div>
+          <h3 style="font-size:1.2rem; margin-bottom:4px;">Roshan Kappala (Kappala Roshan)</h3>
+          <p style="color:var(--text-muted); font-size:0.93rem;">
+            <strong>Founder &amp; CEO</strong>, Roblocksec Cybersecurity Pvt. Ltd. (Hyderabad &amp; Puducherry) &bull;
+            <strong>CTO</strong>, Relish Tech Global &bull;
+            <strong>Lead Technical Examiner &amp; Threat Intelligence Contributor</strong> collaborating with Cyber Privilege.
+          </p>
+          <div class="author-tags">
+            <span class="author-pill">Certified Ethical Hacker (CEH)</span>
+            <span class="author-pill">Certified Criminologist</span>
+            <span class="author-pill">Offensive Security &amp; VAPT</span>
+            <span class="author-pill">DFIR &amp; Threat Intel</span>
+            <span class="author-pill">DPDP Act 2023 Compliance</span>
+          </div>
+          <p style="font-size:0.9rem;">
+            Specializes in Web, Mobile, Cloud, API, IoT, and Web3 VAPT, Digital Forensics &amp; Incident Response (DFIR), AI-driven security, and DPDPA 2023 compliance.<br />
+            📍 Hyderabad, Telangana, India &bull; 🌐 <code>roblocksec.com</code> &bull; ✉️ <code>info@roblocksec.com</code> &bull;
+            🔗 LinkedIn: <code>linkedin.com/in/kappala-roshan-49a5a4253</code>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 1 ==================== -->
+    <section class="module-section" id="mod1" data-search-title="Module 1: Cyber Safety Foundations & Indian Threat Landscape">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 1 of 7</span>
+          <h2>🛡️ Cyber Safety Foundations &amp; Indian Threat Landscape</h2>
+        </div>
+      </div>
+
+      <div class="intro-box">
+        <strong>Simple Introduction:</strong> Cyber safety starts with <em>Jaagratha</em> (జాగ్రత్త / सतर्कता — awareness and caution).
+        Just as you check a lock before leaving home, digital <em>Suraksha</em> (सुरक्षा / రక్షణ) means verifying every link, app, QR code, and login before trusting it.
+      </div>
+
+      <h3 class="sub-heading">🔑 Core Habits &amp; Everyday Indian Threats</h3>
+      <div class="cards-grid">
+        <div class="concept-card">
+          <h4>🔑 Password Managers + MFA</h4>
+          <span class="lang-pill">Double Taala / డబుల్ తాళం</span>
+          <p>Never reuse the same password. Use a password manager for unique 14+ character passwords, plus <strong>MFA</strong>. Prefer <strong>FIDO2 hardware keys</strong> or <strong>Authenticator Apps</strong> over SMS OTPs (which are vulnerable to SIM-swap or malware).</p>
+        </div>
+        <div class="concept-card">
+          <h4>📱 UPI &amp; QR Code Tampering</h4>
+          <span class="lang-pill">Nakili QR / నకిలీ క్యూఆర్</span>
+          <p>Attackers paste <em>Nakili</em> (fake) QR stickers over genuine merchant QR codes at tea stalls or shops, or send fake "Collect Requests" claiming you will <em>receive</em> money. <strong>Rule:</strong> Entering your UPI PIN ALWAYS <em>sends</em> money, never receives it!</p>
+        </div>
+        <div class="concept-card">
+          <h4>💬 WhatsApp &amp; .APK Scams</h4>
+          <span class="lang-pill">Dhoka / మోసం</span>
+          <p>Fraudsters send fake wedding invites (<code>Wedding_Card.apk</code>), traffic challans, or KYC update links. Installing an unknown <code>.apk</code> gives attackers permission to read your SMS OTPs and banking alerts.</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">🎭 Real-Time Scenario Simulator: What Would You Do?</h3>
+      <div class="scenario-card">
+        <p><strong>Scenario 1:</strong> You are selling an old sofa online. A buyer says, <em>"I am sending ₹8,000 advance. Scan this QR code and enter your UPI PIN to receive the money."</em></p>
+        <div class="scenario-btns">
+          <button class="btn-outline" onclick="checkScenario('sc1', false)">A) Scan QR &amp; enter UPI PIN to get ₹8,000</button>
+          <button class="btn-outline" onclick="checkScenario('sc1', true)">B) Refuse immediately — PIN is only for paying, never receiving</button>
+        </div>
+        <div class="scenario-feedback" id="sc1"></div>
+      </div>
+
+      <h3 class="sub-heading">📝 Module 1 Knowledge Check</h3>
+      <div class="quiz-container" id="quiz-mod1"></div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 1 Status:</strong> Review concepts, try the scenario, and answer the quiz.</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m1')">✓ Mark Module 1 Complete</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2 ==================== -->
+    <section class="module-section" id="mod2" data-search-title="Module 2: Real-Time Hacking — How Live Attacks Actually Happen">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 2 of 7</span>
+          <h2>⚡ Real-Time Hacking — How Live Attacks Actually Happen</h2>
+        </div>
+      </div>
+
+      <div class="intro-box">
+        <strong>Simple Introduction:</strong> Many people think hacking only happens in movies. In reality, live attacks happen in seconds at airports, cafés, or via smart phishing links that capture your active login session!
+      </div>
+
+      <div class="ethics-banner">
+        <strong>⚖️ Ethical &amp; Legal Boundary:</strong> Understanding live attack mechanics is strictly for <strong>authorized security testing, detection, and defense</strong>. Accessing any network or account without explicit authorization is illegal.
+      </div>
+
+      <div class="cards-grid">
+        <div class="concept-card">
+          <h4>📡 Evil Twin Wi-Fi &amp; MitM</h4>
+          <span class="lang-pill">Nakili Wi-Fi / నకిలీ వై-ఫై</span>
+          <p>An attacker sets up a fake hotspot named <code>Airport_Free_WiFi</code>. When your phone connects, they sit in the middle (<strong>Man-in-the-Middle / MitM</strong>) to inspect unencrypted traffic or redirect you to fake login pages.</p>
+          <div class="example-tag"><strong>Defense:</strong> Use mobile data for banking, verify HTTPS padlocks, and use a trusted corporate VPN.</div>
+        </div>
+        <div class="concept-card">
+          <h4>🍪 AiTM &amp; Session Cookie Theft</h4>
+          <span class="lang-pill">Session Chori / సెషన్ దొంగతనం</span>
+          <p>In <strong>Adversary-in-the-Middle (AiTM)</strong> phishing, a fake proxy page forwards your password AND your 6-digit OTP to the real site, then steals the resulting <strong>session cookie</strong>. That's why SMS/app OTPs alone can be bypassed!</p>
+          <div class="example-tag"><strong>Defense:</strong> Use <strong>FIDO2 / Passkeys</strong> — they bind to the real domain name and cannot be proxied.</div>
+        </div>
+        <div class="concept-card">
+          <h4>🚨 Live Signs &amp; Containment</h4>
+          <span class="lang-pill">Turant Action / తక్షణ చర్య</span>
+          <p><strong>Warning signs:</strong> Unexpected MFA prompts, sudden WhatsApp/email logouts, unknown forwarding rules, or browser certificate warnings. <strong>Containment:</strong> Disconnect Wi-Fi, revoke all active sessions, change passwords from a clean device, and notify IT/bank (dial <strong>1930</strong> for financial fraud).</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">🎭 Real-Time Scenario Simulator: What Would You Do?</h3>
+      <div class="scenario-card">
+        <p><strong>Scenario 2:</strong> At a railway station café, your browser shows a red warning <em>"Your connection is not private / Certificate Invalid"</em> when opening your office mail on free Wi-Fi.</p>
+        <div class="scenario-btns">
+          <button class="btn-outline" onclick="checkScenario('sc2', false)">A) Click "Advanced → Proceed anyway" to check urgent mail</button>
+          <button class="btn-outline" onclick="checkScenario('sc2', true)">B) Disconnect from the Wi-Fi immediately &amp; switch to mobile hotspot</button>
+        </div>
+        <div class="scenario-feedback" id="sc2"></div>
+      </div>
+
+      <h3 class="sub-heading">📝 Module 2 Knowledge Check</h3>
+      <div class="quiz-container" id="quiz-mod2"></div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 2 Status:</strong> Complete the scenario &amp; quiz above.</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m2')">✓ Mark Module 2 Complete</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 3 ==================== -->
+    <section class="module-section" id="mod3" data-search-title="Module 3: Hardware Hacking Demystified — Inside the Flipper Zero">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 3 of 7</span>
+          <h2>📟 Hardware Hacking Demystified — Inside the Flipper Zero</h2>
+        </div>
+      </div>
+
+      <div class="intro-box">
+        <strong>Simple Introduction:</strong> Physical security <em>is</em> cybersecurity! Devices like the <strong>Flipper Zero</strong> (by Flipper Devices Inc.) are portable multi-tools built for hardware engineers and authorized pentesters to inspect wireless signals, RFID badges, and USB interfaces.
+      </div>
+
+      <div class="ethics-banner">
+        <strong>⚖️ Authorized Testing Only:</strong> Flipper Zero is a legitimate diagnostic and pentesting tool. Using it to clone someone else's badge, jam signals, or run BadUSB payloads without written authorization is unethical and illegal.
+      </div>
+
+      <h3 class="sub-heading">🔬 Verified Hardware Architecture (Flipper Zero)</h3>
+      <div class="table-wrap">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Subsystem</th>
+              <th>Verified Hardware Specification</th>
+              <th>What It Interacts With</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Main MCU &amp; Wireless</strong></td><td>Dual-core ARM <code>STM32WB55</code> (256 KB RAM, 1 MB Flash), Bluetooth LE 5.0, microSD</td><td>Core OS, mobile app sync, payload/signal storage</td></tr>
+            <tr><td><strong>Sub-GHz Radio</strong></td><td><code>TI CC1101</code> transceiver (300–348, 387–464, 779–928 MHz; ASK/FSK; regional locks)</td><td>Legacy fixed-code gates, barriers, wireless doorbells</td></tr>
+            <tr><td><strong>125 kHz LF RFID</strong></td><td>Low-frequency RFID antenna &amp; transceiver</td><td>Legacy office/hostel proximity badges (EM410x, HID Prox, T5577)</td></tr>
+            <tr><td><strong>13.56 MHz NFC</strong></td><td><code>STM ST25R3916</code> NFC chip (ISO-14443A/B, MIFARE Classic/Ultralight/DESFire, FeliCa)</td><td>Modern smart cards, transit cards, NFC tags</td></tr>
+            <tr><td><strong>Infrared &amp; iButton</strong></td><td><code>TSOP-75338</code> IR receiver + emitter; 1-Wire contact (Dallas DS1990A, CYFRAL)</td><td>Projectors, ACs, TVs; legacy contact keys</td></tr>
+            <tr><td><strong>BadUSB &amp; GPIO</strong></td><td>USB HID keyboard emulation; 3.3V CMOS (5V tolerant) UART/SPI/I2C pins</td><td>Automated keystroke injection; hardware debugging &amp; Wi-Fi Dev Board</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-heading">🎛️ Interactive Protocol Explorer: Attack Vector vs. Real-World Risk</h3>
+      <div class="tab-bar" id="protocolTabs">
+        <button class="tab-btn active" onclick="selectProtocol('subghz', this)">📡 Sub-GHz</button>
+        <button class="tab-btn" onclick="selectProtocol('rfid', this)">🪪 125 kHz RFID</button>
+        <button class="tab-btn" onclick="selectProtocol('nfc', this)">💳 13.56 MHz NFC</button>
+        <button class="tab-btn" onclick="selectProtocol('badusb', this)">⌨️ BadUSB / HID</button>
+        <button class="tab-btn" onclick="selectProtocol('ir', this)">📺 Infrared</button>
+        <button class="tab-btn" onclick="selectProtocol('gpio', this)">🔌 GPIO</button>
+      </div>
+      <div class="explorer-panel" id="protocolPanel"></div>
+
+      <h3 class="sub-heading">📝 Module 3 Knowledge Check</h3>
+      <div class="quiz-container" id="quiz-mod3"></div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 3 Status:</strong> Explore all 6 protocols and complete the quiz.</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m3')">✓ Mark Module 3 Complete</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4 ==================== -->
+    <section class="module-section" id="mod4" data-search-title="Module 4: Defending Against Hardware & RF Attacks">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 4 of 7</span>
+          <h2>🛡️ Defending Against Hardware &amp; RF Attacks</h2>
+        </div>
+      </div>
+
+      <div class="intro-box">
+        <strong>Simple Introduction:</strong> Knowing how hardware tools work helps us build strong <em>Raksha</em> (रक्षा / రక్షణ).
+        Most physical and RF attacks succeed only because organizations still use outdated, unencrypted badges or leave USB ports wide open.
+      </div>
+
+      <div class="cards-grid">
+        <div class="concept-card">
+          <h4>📡 Fixed Code vs. Rolling Code</h4>
+          <span class="lang-pill">Sub-GHz Defense</span>
+          <p><strong>Fixed codes</strong> repeat the exact same signal every time — easy to capture and replay. <strong>Rolling codes</strong> generate a fresh encrypted code on every press, blocking simple replay attacks.</p>
+        </div>
+        <div class="concept-card">
+          <h4>🪪 Upgrade 125 kHz → MIFARE DESFire</h4>
+          <span class="lang-pill">Badge Security</span>
+          <p>Legacy 125 kHz badges (EM410x/HID Prox) broadcast their ID in plain text. Upgrading office/hostel doors to <strong>AES-encrypted 13.56 MHz MIFARE DESFire</strong> prevents cloning, and <strong>Faraday sleeves</strong> block stray reads.</p>
+        </div>
+        <div class="concept-card">
+          <h4>🔌 Stopping BadUSB &amp; Juice Jacking</h4>
+          <span class="lang-pill">USB &amp; Endpoint Lock</span>
+          <p>Always lock your screen (<code>Win + L</code> / <code>Ctrl + Cmd + Q</code>) when stepping away. Use <strong>USB Data Blockers</strong> (charge-only adapters) at airports/stations, and restrict unauthorized USB HID devices via OS endpoint policies.</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">📝 Module 4 Knowledge Check</h3>
+      <div class="quiz-container" id="quiz-mod4"></div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 4 Status:</strong> Master hardware defenses and finish the quiz.</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m4')">✓ Mark Module 4 Complete</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 5 ==================== -->
+    <section class="module-section" id="mod5" data-search-title="Module 5: DPDPA 2023 & DPDP Rules 2025 — India's Privacy Law">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 5 of 7</span>
+          <h2>⚖️ DPDPA 2023 &amp; DPDP Rules 2025 — India's Privacy Law</h2>
+        </div>
+      </div>
+
+      <div class="intro-box">
+        <strong>Simple Introduction:</strong> India's <strong>Digital Personal Data Protection Act, 2023 (DPDPA)</strong> (enacted August 11, 2023; DPDP Rules notified November 13, 2025, with core Data Fiduciary obligations effective May 13, 2027) protects citizens' digital personal data through clear <em>Anumati</em> (అనుమతి / अनुमति — Consent) and strict accountability.
+      </div>
+
+      <div class="cards-grid">
+        <div class="concept-card">
+          <h4>🙋 Data Principal</h4>
+          <p>The individual to whom the personal data relates (e.g., a bank customer, student, or employee). Has rights to access, correct, erase data, and withdraw consent.</p>
+        </div>
+        <div class="concept-card">
+          <h4>🏢 Data Fiduciary &amp; SDF</h4>
+          <p><strong>Data Fiduciary:</strong> Any entity determining why and how personal data is processed. <strong>Significant Data Fiduciary (SDF — Sec 10):</strong> Notified entities facing extra duties like Data Protection Officer (DPO) and audits.</p>
+        </div>
+        <div class="concept-card">
+          <h4>🤝 Consent Manager &amp; DPBI</h4>
+          <p><strong>Consent Manager:</strong> Registered platform helping individuals give, manage, and withdraw consent. <strong>DPBI (Data Protection Board of India):</strong> Adjudicates breaches and imposes monetary penalties (no criminal imprisonment).</p>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">💰 Interactive DPDPA Penalty &amp; Compliance Estimator (Section 33 Schedule)</h3>
+      <div class="estimator-box">
+        <label for="dpdpaSelect"><strong>Select a Statutory Non-Compliance Scenario:</strong></label>
+        <select id="dpdpaSelect" class="estimator-select">
+          <option value="sec8_5">1. Failure to take reasonable security safeguards to prevent personal data breach (Section 8(5))</option>
+          <option value="sec8_6">2. Failure to notify DPBI &amp; affected Data Principals of a personal data breach (Section 8(6))</option>
+          <option value="sec9">3. Non-compliance with children's data obligations — under 18 years (Section 9)</option>
+          <option value="sec10">4. Non-compliance with Significant Data Fiduciary (SDF) obligations (Section 10)</option>
+          <option value="other">5. Breach of any other provision of the Act or Rules</option>
+          <option value="sec15">6. Breach of Data Principal duties — e.g., filing false/frivolous complaints (Section 15)</option>
+        </select>
+        <div id="dpdpaResult"></div>
+      </div>
+
+      <h3 class="sub-heading">📝 Module 5 Knowledge Check</h3>
+      <div class="quiz-container" id="quiz-mod5"></div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 5 Status:</strong> Test the DPDPA Estimator and complete the quiz.</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m5')">✓ Mark Module 5 Complete</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 6 ==================== -->
+    <section class="module-section" id="mod6" data-search-title="Module 6: Bridging Technical Security & DPDPA Compliance">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 6 of 7</span>
+          <h2>🔗 Bridging Technical Security &amp; DPDPA Compliance</h2>
+        </div>
+      </div>
+
+      <div class="intro-box">
+        <strong>Simple Introduction:</strong> Legal compliance is not just paperwork! Section 8(5) of DPDPA requires <strong>"reasonable security safeguards"</strong>. Sharing unencrypted customer Excel sheets on WhatsApp or using clonable office badges directly creates legal and financial exposure.
+      </div>
+
+      <div class="table-wrap">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Technical Security Control</th>
+              <th>What It Stops</th>
+              <th>How It Supports DPDPA 2023</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>🔐 Encryption (At Rest &amp; In Transit)</strong></td><td>Laptop theft, Wi-Fi MitM sniffing, leaked backups</td><td>Protects personal data confidentiality under Sec 8(5)</td></tr>
+            <tr><td><strong>🛂 RBAC &amp; Least Privilege</strong></td><td>Insider snooping, unauthorized HR/finance Excel access</td><td>Ensures only authorized staff access personal data</td></tr>
+            <tr><td><strong>📊 SIEM &amp; Access Logging</strong></td><td>Silent data exfiltration going unnoticed</td><td>Enables timely breach detection &amp; Sec 8(6) notification</td></tr>
+            <tr><td><strong>💻 Endpoint DLP &amp; USB Controls</strong></td><td>BadUSB keystrokes, copying customer CSVs to pen drives</td><td>Prevents unauthorized transfer of Data Principal records</td></tr>
+            <tr><td><strong>🪪 MIFARE DESFire Badges + Screen Lock</strong></td><td>Badge cloning, tailgating, unlocked desk access</td><td>Physical security safeguarding server rooms &amp; workstations</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub-heading">📝 Module 6 Knowledge Check</h3>
+      <div class="quiz-container" id="quiz-mod6"></div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 6 Status:</strong> Review the compliance mapping and finish the quiz.</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m6')">✓ Mark Module 6 Complete</button>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 7 ==================== -->
+    <section class="module-section" id="mod7" data-search-title="Module 7: Final Assessment, Action Checklist & Certificate">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Module 7 of 7</span>
+          <h2>🎓 Final Assessment, Action Checklist &amp; Certificate</h2>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <strong id="finalScoreText" style="color:var(--cyan-600);">Score: 0 / 10</strong>
+          <button class="btn-outline" onclick="resetFinalQuiz()">🔄 Reset</button>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">📝 Comprehensive 10-Question Final Quiz</h3>
+      <div class="quiz-container" id="quiz-final"></div>
+
+      <h3 class="sub-heading">✅ Personal &amp; Office Cyber Hygiene + Hardware Defense Checklist</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted);">Tick each safeguard you actively practice:</p>
+      <div class="checklist-grid" id="checklistGrid"></div>
+
+      <h3 class="sub-heading">🏆 Interactive Certificate of Completion</h3>
+      <div class="cert-form">
+        <input type="text" id="certNameInput" placeholder="Learner Full Name (e.g., Priya Nair)" maxlength="60" />
+        <input type="text" id="certOrgInput" placeholder="Organization / College (Optional)" maxlength="70" />
+        <input type="date" id="certDateInput" />
+        <button class="btn-primary" id="generateCertBtn">✨ Generate Certificate</button>
+      </div>
+
+      <div class="certificate-frame" id="certificateFrame">
+        <div class="cert-seal">🛡️ ROBLOCKSEC CYBERSECURITY PVT. LTD.</div>
+        <div class="cert-title">CERTIFICATE OF COMPLETION</div>
+        <p>This certifies that</p>
+        <div class="cert-name" id="certDisplayName">Learner Name</div>
+        <div class="cert-org" id="certDisplayOrg">Independent Learner / Organization</div>
+        <p style="max-width:650px; margin:8px auto; font-size:0.93rem;">
+          has successfully completed the interactive training workbook on
+          <strong>Cyber Safety, Real-Time Hacking Awareness, Hardware Security (Flipper Zero &amp; RF/USB), and India's DPDPA 2023 &amp; Rules 2025</strong>.
+        </p>
+        <div class="cert-meta">
+          <div><strong>Lead Instructor:</strong> Roshan Kappala (Founder &amp; CEO, Roblocksec | CEH | Certified Criminologist)</div>
+          <div><strong>Date:</strong> <span id="certDisplayDate"></span></div>
+          <div><strong>Progress:</strong> <span id="certDisplayProgress">0%</span> | <strong>Final Quiz:</strong> <span id="certDisplayScore">0/10</span></div>
+        </div>
+      </div>
+
+      <div class="module-complete-bar">
+        <span><strong>Module 7 Status:</strong> Print or save your certificate using the top Print / PDF button!</span>
+        <button class="btn-primary" onclick="toggleModuleComplete('m7')">✓ Mark Module 7 Complete</button>
+      </div>
+    </section>
+
+    <!-- GLOSSARY & REFERENCES -->
+    <section class="module-section" id="glossary-section" data-search-title="Quick Glossary & Official References">
+      <div class="module-header">
+        <div>
+          <span class="module-badge">Reference</span>
+          <h2>📖 Quick Glossary &amp; Verified Statutory Sources</h2>
+        </div>
+      </div>
+      <input type="text" id="glossaryFilter" class="estimator-select" placeholder="Filter glossary terms (e.g., MFA, AiTM, DESFire, Fiduciary)..." />
+      <div class="glossary-grid" id="glossaryGrid"></div>
+
+      <div style="margin-top:20px; padding:14px; background:var(--bg-subtle); border-radius:10px; font-size:0.85rem; color:var(--text-muted);">
+        <strong>Verified Reference Sources:</strong><br />
+        • MeitY Official DPDP Act 2023 PDF: <code>https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf</code><br />
+        • PIB DPDP Rules 2025 Notification: <code>https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190655</code><br />
+        • Flipper Zero Hardware Reference: <code>https://en.wikipedia.org/wiki/Flipper_Zero</code>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      Authored &amp; Led by <strong>Roshan Kappala (Kappala Roshan)</strong> — Founder &amp; CEO, <strong>Roblocksec Cybersecurity Pvt. Ltd.</strong> (Hyderabad &amp; Puducherry) | CTO, Relish Tech Global | CEH &amp; Certified Criminologist | Collaborating with Cyber Privilege.
+    </footer>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "roblocksec_workbook_v1";
+
+      const defaultState = {
+        darkMode: false,
+        completedModules: { m1: false, m2: false, m3: false, m4: false, m5: false, m6: false, m7: false },
+        quizzes: { mod1: {}, mod2: {}, mod3: {}, mod4: {}, mod5: {}, mod6: {}, final: {} },
+        checklist: {},
+        certName: "",
+        certOrg: "",
+        certDate: ""
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return Object.assign(JSON.parse(JSON.stringify(defaultState)), parsed);
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2500);
+      }
+
+      // Protocol Explorer Data (Verified Flipper Zero Specs)
+      const protocols = {
+        subghz: {
+          title: "📡 Sub-GHz Radio (TI CC1101)",
+          spec: "300–348 MHz, 387–464 MHz, 779–928 MHz | ASK/FSK modulation | Regional frequency locks",
+          vector: "Captures & replays static wireless signals from legacy gates, barriers, or bells.",
+          risk: "Unauthorized physical entry into apartment gates or parking barriers using fixed codes.",
+          defense: "Upgrade to Rolling Code transmitters and disable legacy fixed-code receivers."
+        },
+        rfid: {
+          title: "🪪 125 kHz Low-Frequency RFID",
+          spec: "Supports EM410x, HID Prox, T5577 legacy proximity cards",
+          vector: "Reads unencrypted card UID from close range and emulates or writes it to a T5577 blank.",
+          risk: "Nakili (cloned) office, hostel, or server-room access badges.",
+          defense: "Migrate to AES-encrypted 13.56 MHz MIFARE DESFire cards and use RFID-blocking sleeves."
+        },
+        nfc: {
+          title: "💳 13.56 MHz NFC (STM ST25R3916)",
+          spec: "ISO-14443A/B, MIFARE Classic / Ultralight / DESFire, FeliCa",
+          vector: "Reads exposed UIDs or exploits weak legacy MIFARE Classic crypto.",
+          risk: "Cloning older smart cards; modern DESFire EV2/EV3 AES cards resist cloning.",
+          defense: "Use MIFARE DESFire with mutual AES authentication; never rely on UID-only checks."
+        },
+        badusb: {
+          title: "⌨️ BadUSB / HID Emulation",
+          spec: "USB-C HID keyboard emulation executing automated keystroke scripts",
+          vector: "When plugged into an unlocked PC, types rapid commands within seconds.",
+          risk: "Credential theft, backdoor launch, or data exfiltration from unattended laptops.",
+          defense: "Always lock screens (Win+L), restrict USB HID devices via OS policy, use USB Data Blockers."
+        },
+        ir: {
+          title: "📺 Infrared (TSOP-75338)",
+          spec: "TSOP-75338 IR receiver + IR LED emitter",
+          vector: "Captures & replays IR remote signals for projectors, ACs, and smart TVs.",
+          risk: "Disruption of conference room displays or smart classroom equipment.",
+          defense: "Disable unnecessary IR control on critical displays; use physical/network management."
+        },
+        gpio: {
+          title: "🔌 GPIO & Expansion Pins",
+          spec: "3.3V CMOS (5V tolerant) pins for UART, SPI, I2C + external modules (e.g., Wi-Fi Dev Board)",
+          vector: "Direct hardware debugging of IoT boards or running authorized Wi-Fi audits via add-on.",
+          risk: "Extracting unencrypted firmware from exposed IoT UART/SPI headers.",
+          defense: "Disable debug interfaces (UART/JTAG) in production IoT hardware and encrypt firmware."
+        }
+      };
+
+      window.selectProtocol = function (key, btn) {
+        document.querySelectorAll("#protocolTabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        if (btn) btn.classList.add("active");
+        const p = protocols[key];
+        document.getElementById("protocolPanel").innerHTML =
+          "<h4 style='margin-bottom:6px;'>" + p.title + "</h4>" +
+          "<p style='font-size:0.88rem; color:var(--text-muted);'><strong>Verified Chip/Spec:</strong> " + p.spec + "</p>" +
+          "<div class='explorer-grid'>" +
+            "<div class='explorer-cell'><strong>Attack Vector</strong><span>" + p.vector + "</span></div>" +
+            "<div class='explorer-cell'><strong>Real-World Risk</strong><span>" + p.risk + "</span></div>" +
+            "<div class='explorer-cell'><strong>Defensive Countermeasure</strong><span>" + p.defense + "</span></div>" +
+          "</div>";
+      };
+
+      // Scenarios
+      window.checkScenario = function (id, isSafe) {
+        const el = document.getElementById(id);
+        el.className = "scenario-feedback show " + (isSafe ? "safe" : "risky");
+        if (id === "sc1") {
+          el.innerHTML = isSafe
+            ? "✅ <strong>Safe Choice!</strong> Entering your UPI PIN always debits money from your account. Never scan a QR or enter a PIN to receive funds."
+            : "❌ <strong>High Risk!</strong> Scanning a buyer's QR and entering your UPI PIN will immediately send ₹8,000 FROM your bank account to the scammer!";
+        } else if (id === "sc2") {
+          el.innerHTML = isSafe
+            ? "✅ <strong>Safe Choice!</strong> Certificate warnings on public Wi-Fi often indicate an Evil Twin / MitM interception attempt. Switch to trusted mobile data."
+            : "❌ <strong>High Risk!</strong> Bypassing an invalid certificate warning lets an Evil Twin attacker read your login credentials and session cookies.";
+        }
+      };
+
+      // DPDPA Estimator (Verified Section 33 Schedule Only)
+      const dpdpaData = {
+        sec8_5: {
+          penalty: "Up to ₹250 Crore",
+          duty: "Failure to take reasonable security safeguards to prevent a personal data breach (Section 8(5)).",
+          controls: "Encryption at rest & transit, MFA/FIDO2, RBAC, SIEM logging, endpoint DLP, and secure physical access."
+        },
+        sec8_6: {
+          penalty: "Up to ₹200 Crore",
+          duty: "Failure to notify the Data Protection Board of India (DPBI) and affected Data Principals of a personal data breach (Section 8(6)).",
+          controls: "24×7 Incident Response Plan (DFIR), SIEM alerting, and pre-drafted DPBI & user breach notification templates."
+        },
+        sec9: {
+          penalty: "Up to ₹200 Crore",
+          duty: "Non-compliance with obligations regarding processing of children's personal data (under 18 years, Section 9).",
+          controls: "Verifiable parental consent workflows, zero behavioral tracking/targeted ads for minors."
+        },
+        sec10: {
+          penalty: "Up to ₹150 Crore",
+          duty: "Non-compliance with additional obligations of a Significant Data Fiduciary / SDF (Section 10).",
+          controls: "Appoint India-based Data Protection Officer (DPO), independent data audits, and Data Protection Impact Assessments (DPIA)."
+        },
+        other: {
+          penalty: "Up to ₹50 Crore",
+          duty: "Breach of any other provision of the DPDP Act 2023 or DPDP Rules 2025.",
+          controls: "Clear Anumati (consent) notices, purpose limitation, and timely erasure upon consent withdrawal."
+        },
+        sec15: {
+          penalty: "Up to ₹10,000",
+          duty: "Breach of Data Principal duties, such as filing false or frivolous complaints or suppressing material facts (Section 15).",
+          controls: "Ensure accurate identity details and genuine, fact-based grievance submissions."
+        }
+      };
+
+      function renderDpdpaEstimator() {
+        const key = document.getElementById("dpdpaSelect").value;
+        const d = dpdpaData[key];
+        document.getElementById("dpdpaResult").innerHTML =
+          "<div class='penalty-highlight'>Statutory Ceiling: " + d.penalty + "</div>" +
+          "<p style='font-size:0.9rem; margin-bottom:6px;'><strong>Provision:</strong> " + d.duty + "</p>" +
+          "<p style='font-size:0.9rem;'><strong>Required Controls:</strong> " + d.controls + "</p>" +
+          "<p style='font-size:0.8rem; color:var(--text-muted); margin-top:6px;'>Note: Under DPDPA 2023, penalties are monetary only (no criminal imprisonment).</p>";
+      }
+      document.getElementById("dpdpaSelect").addEventListener("change", renderDpdpaEstimator);
+
+      // Quizzes
+      const quizBank = {
+        mod1: [
+          { q: "1. What does entering your UPI PIN actually do?", opts: ["Receives money", "Authorizes sending money out of your account", "Updates KYC"], ans: 1, exp: "Entering a UPI PIN always authorizes an outgoing payment." },
+          { q: "2. Which MFA method is strongest against phishing & SIM-swap?", opts: ["SMS OTP", "FIDO2 Hardware Key / Passkey", "Security Question"], ans: 1, exp: "FIDO2 binds to the genuine domain and cannot be phished via SMS." },
+          { q: "3. Why are unknown .apk files on WhatsApp dangerous?", opts: ["They drain battery only", "They can act as Trojans reading SMS OTPs", "They speed up UPI"], ans: 1, exp: "Unknown APKs often hide spyware/Trojans that steal OTPs." }
+        ],
+        mod2: [
+          { q: "1. In an AiTM phishing attack, what does the attacker steal to bypass 2FA?", opts: ["Your phone charger", "Your active session cookie", "Your wallpaper"], ans: 1, exp: "AiTM proxies capture the authenticated session cookie." },
+          { q: "2. What is an 'Evil Twin' Wi-Fi attack?", opts: ["A legitimate router update", "A rogue hotspot mimicking a trusted Wi-Fi name", "A strong VPN"], ans: 1, exp: "Attackers spoof public Wi-Fi names to intercept traffic." },
+          { q: "3. If you fall victim to online financial fraud in India, which helpline should you dial immediately?", opts: ["1930", "108", "101"], ans: 0, exp: "Dial 1930 immediately during the Golden Hour." }
+        ],
+        mod3: [
+          { q: "1. Which microcontroller powers the Flipper Zero?", opts: ["Intel i7", "Dual-core ARM STM32WB55", "Apple M2"], ans: 1, exp: "Flipper Zero uses a dual-core ARM STM32WB55 (256 KB RAM, 1 MB Flash)." },
+          { q: "2. Which transceiver handles Sub-GHz (300–928 MHz) signals on Flipper Zero?", opts: ["TI CC1101", "STM ST25R3916", "TSOP-75338"], ans: 0, exp: "The Texas Instruments CC1101 handles Sub-GHz ASK/FSK signals." },
+          { q: "3. How does BadUSB work?", opts: ["By melting the USB port", "By emulating a USB HID keyboard and typing automated keystrokes", "By charging faster"], ans: 1, exp: "BadUSB pretends to be a keyboard to execute rapid commands." }
+        ],
+        mod4: [
+          { q: "1. Why are Rolling Codes safer than Fixed Codes for Sub-GHz gates?", opts: ["They change the encrypted code on every press", "They use louder sound", "They don't need batteries"], ans: 0, exp: "Rolling codes prevent simple capture-and-replay attacks." },
+          { q: "2. Which smart card standard is recommended to replace legacy 125 kHz RFID badges?", opts: ["EM410x", "AES-encrypted MIFARE DESFire", "Paper tickets"], ans: 1, exp: "MIFARE DESFire uses strong AES encryption." },
+          { q: "3. What hardware accessory protects your phone at public airport USB ports?", opts: ["USB Data Blocker (charge-only adapter)", "Longer cable", "Bluetooth speaker"], ans: 0, exp: "A USB Data Blocker physically removes data pins so only power flows." }
+        ],
+        mod5: [
+          { q: "1. Who is the 'Data Principal' under DPDPA 2023?", opts: ["The government minister", "The individual whose personal data is processed", "The software vendor"], ans: 1, exp: "Data Principal means the individual to whom the personal data relates." },
+          { q: "2. What is the maximum statutory penalty under Section 8(5) for failing to maintain reasonable security safeguards?", opts: ["₹50 Lakh", "₹250 Crore", "5 years prison"], ans: 1, exp: "Section 8(5) carries a monetary penalty up to ₹250 Crore (no imprisonment)." },
+          { q: "3. Under DPDPA Section 9, a 'child' is defined as an individual under what age?", opts: ["14 years", "18 years", "21 years"], ans: 1, exp: "Individuals under 18 years require verifiable parental consent." }
+        ],
+        mod6: [
+          { q: "1. Which technical control directly supports Section 8(6) timely breach notification?", opts: ["SIEM & centralized access logging", "Disabling passwords", "Sharing Excel on WhatsApp"], ans: 0, exp: "SIEM logging helps detect and investigate breaches quickly." },
+          { q: "2. Why should customer databases never be shared as unencrypted Excel files on WhatsApp?", opts: ["It violates Confidentiality and Section 8(5) reasonable safeguards", "Excel files are too colorful", "WhatsApp deletes numbers"], ans: 0, exp: "Unencrypted sharing creates high breach risk and DPDPA exposure." },
+          { q: "3. Which physical security upgrade supports DPDPA Section 8(5) for server rooms?", opts: ["Keeping doors propped open", "MIFARE DESFire badges + access logs + screen locks", "125 kHz plain badges"], ans: 1, exp: "Encrypted badges and logging protect physical access to personal data." }
+        ],
+        final: [
+          { q: "1. Entering your UPI PIN is required ONLY when:", opts: ["Receiving cashback", "Sending money out of your account", "Checking weather"], ans: 1, exp: "UPI PIN always authorizes outgoing money." },
+          { q: "2. Which MFA method resists AiTM session-hijacking proxies?", opts: ["FIDO2 / Passkeys", "SMS OTP", "Email OTP"], ans: 0, exp: "FIDO2 binds cryptographically to the true website domain." },
+          { q: "3. Which Flipper Zero chip handles 13.56 MHz NFC?", opts: ["TI CC1101", "STM ST25R3916", "TSOP-75338"], ans: 1, exp: "STM ST25R3916 powers 13.56 MHz NFC." },
+          { q: "4. What is the main weakness of legacy 125 kHz EM410x/HID Prox badges?", opts: ["They broadcast unencrypted IDs easily cloned to T5577", "They are too heavy", "They require Wi-Fi"], ans: 0, exp: "Legacy 125 kHz cards lack encryption." },
+          { q: "5. What prevents BadUSB attacks when you step away from your desk?", opts: ["Locking your screen (Win+L) + USB HID restrictions", "Turning up brightness", "Leaving Word open"], ans: 0, exp: "Locked screens block unauthorized HID keystrokes." },
+          { q: "6. When were the DPDP Rules notified in India?", opts: ["August 11, 2023", "November 13, 2025", "January 1, 2020"], ans: 1, exp: "DPDP Act was enacted Aug 11, 2023; DPDP Rules were notified Nov 13, 2025." },
+          { q: "7. What is the maximum penalty for failing to notify DPBI & users of a data breach (Section 8(6))?", opts: ["₹10,000", "₹200 Crore", "₹250 Crore"], ans: 1, exp: "Section 8(6) carries a penalty up to ₹200 Crore." },
+          { q: "8. What is the penalty for a Data Principal filing a false/frivolous complaint (Section 15)?", opts: ["Up to ₹10,000", "Up to ₹50 Crore", "Up to ₹150 Crore"], ans: 0, exp: "Section 15 breach of Data Principal duties carries up to ₹10,000." },
+          { q: "9. Does DPDPA 2023 impose criminal imprisonment for data breaches?", opts: ["Yes, 7 years", "No — penalties under Section 33 are monetary only", "Yes, 1 year"], ans: 1, exp: "DPDPA 2023 imposes monetary penalties only." },
+          { q: "10. Which technical control best maps to DPDPA Section 8(5) 'Reasonable Security Safeguards'?", opts: ["Encryption, RBAC, MFA, SIEM, and DLP", "Default router passwords", "Public Wi-Fi banking"], ans: 0, exp: "Layered technical and physical controls satisfy Section 8(5)." }
+        ]
+      };
+
+      function renderQuiz(key, containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        quizBank[key].forEach((item, idx) => {
+          const qDiv = document.createElement("div");
+          qDiv.className = "quiz-q";
+          const saved = state.quizzes[key] ? state.quizzes[key][idx] : undefined;
+
+          const title = document.createElement("div");
+          title.className = "quiz-q-title";
+          title.textContent = item.q;
+          qDiv.appendChild(title);
+
+          const opts = document.createElement("div");
+          opts.className = "quiz-options";
+          const fb = document.createElement("div");
+          fb.className = "quiz-feedback";
+
+          item.opts.forEach((optText, oIdx) => {
+            const btn = document.createElement("button");
+            btn.className = "quiz-opt";
+            btn.textContent = String.fromCharCode(65 + oIdx) + ". " + optText;
+            if (saved !== undefined) {
+              btn.disabled = true;
+              if (oIdx === item.ans) btn.classList.add("correct");
+              else if (oIdx === saved) btn.classList.add("wrong");
+            }
+            btn.addEventListener("click", () => {
+              if (!state.quizzes[key]) state.quizzes[key] = {};
+              state.quizzes[key][idx] = oIdx;
+              saveState();
+              renderQuiz(key, containerId);
+              updateProgress();
+            });
+            opts.appendChild(btn);
+          });
+
+          if (saved !== undefined) {
+            const ok = saved === item.ans;
+            fb.classList.add("show", ok ? "ok" : "no");
+            fb.textContent = (ok ? "✅ Correct! " : "❌ Incorrect. ") + item.exp;
+          }
+          qDiv.appendChild(opts);
+          qDiv.appendChild(fb);
+          container.appendChild(qDiv);
+        });
+      }
+
+      window.resetFinalQuiz = function () {
+        state.quizzes.final = {};
+        saveState();
+        renderQuiz("final", "quiz-final");
+        updateProgress();
+        showToast("Final Quiz reset!");
+      };
+
+      // Checklist
+      const checklistItems = [
+        "Use unique strong passwords in a password manager + MFA (FIDO2/Authenticator).",
+        "Never scan a QR code or enter UPI PIN to receive money.",
+        "Never install .apk files received via WhatsApp, SMS, or Telegram.",
+        "Avoid banking or office logins on untrusted public Wi-Fi.",
+        "Always lock your laptop (Win+L / Ctrl+Cmd+Q) before stepping away.",
+        "Use a USB Data Blocker at public airport/railway charging ports.",
+        "Keep OS, browser, and phone apps updated (prompt patching).",
+        "Use RFID-blocking sleeves for smart cards and report lost badges immediately.",
+        "Never share unencrypted customer/employee Excel sheets on messaging apps.",
+        "Verify explicit Anumati (consent) and privacy notices before collecting user data."
+      ];
+
+      function renderChecklist() {
+        const grid = document.getElementById("checklistGrid");
+        grid.innerHTML = "";
+        checklistItems.forEach((txt, i) => {
+          const label = document.createElement("label");
+          const checked = !!state.checklist[i];
+          label.className = "check-item" + (checked ? " checked" : "");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = checked;
+          cb.addEventListener("change", () => {
+            state.checklist[i] = cb.checked;
+            saveState();
+            renderChecklist();
+            updateProgress();
+          });
+          const span = document.createElement("span");
+          span.textContent = txt;
+          label.appendChild(cb);
+          label.appendChild(span);
+          grid.appendChild(label);
+        });
+      }
+
+      // Glossary
+      const glossaryData = [
+        ["Jaagratha (Awareness)", "Staying alert and verifying before clicking, scanning, or trusting."],
+        ["Anumati (Consent)", "Explicit, informed permission required under DPDPA 2023."],
+        ["Nakili (Fake/Cloned)", "Spoofed QR codes, cloned 125 kHz RFID badges, or Evil Twin Wi-Fi."],
+        ["AiTM Phishing", "Adversary-in-the-Middle proxy that steals both credentials and session cookies."],
+        ["FIDO2 / Passkey", "Phishing-resistant authentication bound to the genuine domain."],
+        ["Sub-GHz (CC1101)", "Radio frequencies (300–928 MHz) used by gates, remotes, and Flipper Zero."],
+        ["125 kHz RFID", "Legacy unencrypted proximity cards (EM410x/HID Prox) vulnerable to cloning."],
+        ["MIFARE DESFire", "13.56 MHz smart card standard supporting AES encryption."],
+        ["BadUSB", "USB device emulating a keyboard (HID) to inject rapid keystrokes."],
+        ["Data Principal", "Individual whose personal data is collected/processed (DPDPA)."],
+        ["Data Fiduciary", "Entity deciding the purpose and means of processing personal data."],
+        ["DPBI", "Data Protection Board of India, adjudicating DPDPA breaches & penalties."]
+      ];
+
+      function renderGlossary(q = "") {
+        const grid = document.getElementById("glossaryGrid");
+        const f = q.trim().toLowerCase();
+        grid.innerHTML = "";
+        glossaryData
+          .filter(([t, d]) => t.toLowerCase().includes(f) || d.toLowerCase().includes(f))
+          .forEach(([t, d]) => {
+            const div = document.createElement("div");
+            div.className = "glossary-item";
+            div.innerHTML = "<strong>" + t + "</strong><span>" + d + "</span>";
+            grid.appendChild(div);
+          });
+      }
+      document.getElementById("glossaryFilter").addEventListener("input", (e) => renderGlossary(e.target.value));
+
+      // Module completion
+      window.toggleModuleComplete = function (mKey) {
+        state.completedModules[mKey] = !state.completedModules[mKey];
+        saveState();
+        updateProgress();
+        showToast(state.completedModules[mKey] ? "Module marked complete! +50 XP" : "Module unmarked.");
+      };
+
+      function updateProgress() {
+        let modDone = 0;
+        ["m1", "m2", "m3", "m4", "m5", "m6", "m7"].forEach((m) => {
+          const isDone = !!state.completedModules[m];
+          if (isDone) modDone++;
+          const badge = document.getElementById("nav-" + m);
+          if (m !== "m7") {
+            badge.textContent = isDone ? "✓" : "0%";
+            badge.classList.toggle("done", isDone);
+          }
+        });
+
+        let finalCorrect = 0;
+        Object.keys(state.quizzes.final || {}).forEach((k) => {
+          if (state.quizzes.final[k] === quizBank.final[k].ans) finalCorrect++;
+        });
+        document.getElementById("finalScoreText").textContent = "Score: " + finalCorrect + " / 10";
+        document.getElementById("nav-m7").textContent = finalCorrect + "/10";
+        document.getElementById("nav-m7").classList.toggle("done", !!state.completedModules.m7);
+
+        let modQuizCorrect = 0;
+        ["mod1", "mod2", "mod3", "mod4", "mod5", "mod6"].forEach((mk) => {
+          Object.keys(state.quizzes[mk] || {}).forEach((qIdx) => {
+            if (state.quizzes[mk][qIdx] === quizBank[mk][qIdx].ans) modQuizCorrect++;
+          });
+        });
+
+        const checkDone = Object.values(state.checklist).filter(Boolean).length;
+        const pct = Math.round((modDone / 7) * 100);
+        const xp = modDone * 50 + (modQuizCorrect + finalCorrect) * 10 + checkDone * 5;
+
+        document.getElementById("topProgressBar").style.width = pct + "%";
+        document.getElementById("topProgressText").textContent = pct + "%";
+        document.getElementById("xpBadge").textContent = xp + " XP";
+
+        document.getElementById("statModules").textContent = modDone + " / 7";
+        document.getElementById("statXP").textContent = xp + " XP";
+        document.getElementById("statFinal").textContent = finalCorrect + " / 10";
+        document.getElementById("statChecklist").textContent = checkDone + " / 10";
+
+        document.getElementById("certDisplayProgress").textContent = pct + "%";
+        document.getElementById("certDisplayScore").textContent = finalCorrect + " / 10";
+      }
+
+      // Certificate
+      const certNameIn = document.getElementById("certNameInput");
+      const certOrgIn = document.getElementById("certOrgInput");
+      const certDateIn = document.getElementById("certDateInput");
+
+      const todayISO = new Date().toISOString().split("T")[0];
+      certDateIn.value = state.certDate || todayISO;
+      certNameIn.value = state.certName || "";
+      certOrgIn.value = state.certOrg || "";
+
+      function syncCertDisplay() {
+        document.getElementById("certDisplayName").textContent = state.certName || "Learner Name";
+        document.getElementById("certDisplayOrg").textContent = state.certOrg || "Independent Learner / Organization";
+        document.getElementById("certDisplayDate").textContent = state.certDate || todayISO;
+      }
+
+      document.getElementById("generateCertBtn").addEventListener("click", () => {
+        const name = certNameIn.value.trim();
+        if (!name) {
+          showToast("Please enter your full name!");
+          certNameIn.focus();
+          return;
+        }
+        state.certName = name;
+        state.certOrg = certOrgIn.value.trim();
+        state.certDate = certDateIn.value || todayISO;
+        saveState();
+        syncCertDisplay();
+        showToast("Certificate generated for " + name + "!");
+      });
+
+      // Dark Mode
+      const themeToggle = document.getElementById("themeToggle");
+      function applyTheme() {
+        document.body.classList.toggle("dark-mode", state.darkMode);
+        document.getElementById("themeIcon").textContent = state.darkMode ? "☀️" : "🌙";
+        const lbl = themeToggle.querySelector(".btn-text");
+        if (lbl) lbl.textContent = state.darkMode ? "Light Mode" : "Dark Mode";
+      }
+      themeToggle.addEventListener("click", () => {
+        state.darkMode = !state.darkMode;
+        saveState();
+        applyTheme();
+      });
+
+      // Print
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+      // Mobile Drawer
+      const sidebar = document.getElementById("sidebar");
+      const overlay = document.getElementById("sidebarOverlay");
+      function closeDrawer() { sidebar.classList.remove("open"); overlay.classList.remove("open"); }
+      document.getElementById("menuBtn").addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+        overlay.classList.toggle("open");
+      });
+      overlay.addEventListener("click", closeDrawer);
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        link.addEventListener("click", () => {
+          document.querySelectorAll(".nav-link").forEach((l) => l.classList.remove("active"));
+          link.classList.add("active");
+          closeDrawer();
+        });
+      });
+
+      // Global Search
+      const searchIn = document.getElementById("globalSearch");
+      const searchClr = document.getElementById("searchClear");
+      const searchPanel = document.getElementById("searchResultsPanel");
+      searchIn.addEventListener("input", () => {
+        const q = searchIn.value.trim().toLowerCase();
+        searchClr.style.display = q ? "block" : "none";
+        if (!q) { searchPanel.classList.remove("open"); return; }
+        const hits = [];
+        document.querySelectorAll(".module-section").forEach((sec) => {
+          const txt = sec.innerText;
+          const idx = txt.toLowerCase().indexOf(q);
+          if (idx !== -1) {
+            hits.push({
+              id: sec.id,
+              title: sec.dataset.searchTitle || sec.id,
+              snippet: "..." + txt.slice(Math.max(0, idx - 30), idx + 85).replace(/\s+/g, " ") + "..."
+            });
+          }
+        });
+        searchPanel.innerHTML = hits.length === 0
+          ? "<div style='padding:8px; color:var(--text-muted);'>No matches found.</div>"
+          : "";
+        hits.forEach((h) => {
+          const d = document.createElement("div");
+          d.className = "search-result-item";
+          d.innerHTML = "<div class='search-result-title'>" + h.title + "</div><div class='search-result-snippet'>" + h.snippet + "</div>";
+          d.addEventListener("click", () => {
+            document.getElementById(h.id).scrollIntoView({ behavior: "smooth" });
+            searchPanel.classList.remove("open");
+          });
+          searchPanel.appendChild(d);
+        });
+        searchPanel.classList.add("open");
+      });
+      searchClr.addEventListener("click", () => {
+        searchIn.value = "";
+        searchClr.style.display = "none";
+        searchPanel.classList.remove("open");
+      });
+      document.addEventListener("click", (e) => {
+        if (!searchPanel.contains(e.target) && !searchIn.contains(e.target)) searchPanel.classList.remove("open");
+      });
+
+      // Init
+      applyTheme();
+      selectProtocol("subghz");
+      renderDpdpaEstimator();
+      ["mod1", "mod2", "mod3", "mod4", "mod5", "mod6", "final"].forEach((k) => {
+        renderQuiz(k, "quiz-" + k);
+      });
+      renderChecklist();
+      renderGlossary();
+      syncCertDisplay();
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>
